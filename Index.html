@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Minhas Finanças — Controle & Recompensa</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2333;
+      --border: #253147;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #042116;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      font-size: 0.84rem;
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .card.clickable {
+      cursor: pointer;
+    }
+
+    .card.reward {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), var(--surface));
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .card-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+    .card-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .card-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .smart-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .daily-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .daily-box .amount {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .pace-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .section-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 16px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quick-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .quick-bar::-webkit-scrollbar { display: none; }
+
+    .quick-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 12px;
+      white-space: nowrap;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .quick-chip span {
+      font-size: 0.72rem;
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--emerald);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .expense-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .expense-info strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .expense-meta {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .expense-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .expense-amount {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+    }
+
+    .footer-tools {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .modal h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--emerald);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 60;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Minhas Finanças</h1>
+        <span id="currentMonthLabel">Mês Atual</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-ghost" id="togglePrivacyBtn" title="Ocultar ou mostrar valores">
+          <span id="privacyIcon">👁️</span>
+          <span id="privacyText">Ocultar</span>
+        </button>
+        <button class="btn-ghost" id="openSalaryBtn">Salário</button>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div class="card clickable" id="salaryCard">
+        <div class="card-label">
+          <span>Ganho Mensal</span>
+          <span class="badge badge-blue">Editar</span>
+        </div>
+        <div class="card-value" id="salaryDisplay">R$ 0,00</div>
+        <div class="card-sub">Toque para definir</div>
+      </div>
+
+      <div class="card reward">
+        <div class="card-label">
+          <span>Recompensa</span>
+          <span class="badge badge-emerald">10% Protegido</span>
+        </div>
+        <div class="card-value" id="rewardDisplay" style="color: var(--emerald);">R$ 0,00</div>
+        <div class="card-sub">Seu prêmio pelo mês</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">
+          <span>Gastos no Mês</span>
+          <span class="badge badge-red" id="totalPercentBadge">0%</span>
+        </div>
+        <div class="card-value" id="spentDisplay">R$ 0,00</div>
+        <div class="card-sub" id="fixedVarSummary">Fixos: R$ 0 | Var: R$ 0</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">
+          <span>Saldo Livre</span>
+          <span class="badge badge-emerald">Disponível</span>
+        </div>
+        <div class="card-value" id="freeDisplay">R$ 0,00</div>
+        <div class="card-sub">Já descontando os 10%</div>
+      </div>
+    </div>
+
+    <div class="smart-panel">
+      <div class="daily-box">
+        <div>
+          <div style="font-size: 0.76rem; color: var(--muted);">Teto seguro para gastar hoje</div>
+          <div style="font-size: 0.72rem; color: var(--muted);" id="daysLeftText">Restam 30 dias no mês</div>
+        </div>
+        <div class="amount" id="dailyLimitDisplay">R$ 0,00</div>
+      </div>
+
+      <div class="pace-header">
+        <span id="paceLabel" style="font-weight: 700;">Semáforo: Ritmo Saudável</span>
+        <span id="paceNumbers" style="color: var(--muted);">0% gasto / 0% do mês</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="paceBar" style="width: 0%; background: var(--emerald);"></div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>Atalhos Rápidos (1 Toque)</span>
+      <button class="btn-ghost" style="padding: 4px 9px; font-size: 0.74rem;" id="manageShortcutsBtn">+ Atalho</button>
+    </div>
+    <div class="quick-bar" id="quickBar"></div>
+
+    <div class="section-title">
+      <span>Registrar Gasto</span>
+    </div>
+    <div class="card">
+      <form id="expenseForm">
+        <div class="form-grid">
+          <input type="text" id="expDesc" placeholder="Ex: Mercado, Internet..." required />
+          <input type="number" id="expAmount" step="0.01" min="0.01" placeholder="Valor (R$)" required />
+        </div>
+        <div class="form-grid">
+          <select id="expType">
+            <option value="variable">Gasto Variável (Dia a dia)</option>
+            <option value="fixed">Conta Fixa (Mensal)</option>
+          </select>
+          <select id="expCategory">
+            <option value="Alimentação">Alimentação</option>
+            <option value="Contas">Contas & Casa</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <input type="date" id="expDate" required />
+        </div>
+        <button type="submit" class="btn-primary">Adicionar Gasto</button>
+      </form>
+    </div>
+
+    <div class="section-title">
+      <span>Extrato do Mês</span>
+      <span id="countLabel" style="font-size: 0.75rem; color: var(--muted);">0 itens</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-filter="all">Todos</button>
+      <button class="tab" data-filter="variable">Variáveis</button>
+      <button class="tab" data-filter="fixed">Contas Fixas</button>
+    </div>
+
+    <div class="expense-list" id="expenseList"></div>
+
+    <div class="footer-tools">
+      <button class="btn-secondary" id="exportCsvBtn">Exportar CSV</button>
+      <button class="btn-danger" id="newMonthBtn">Iniciar Novo Mês</button>
+    </div>
+  </div>
+
+  <!-- Modal Salário -->
+  <div class="modal-backdrop" id="salaryModal">
+    <div class="modal">
+      <h3>Definir Ganho Mensal</h3>
+      <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;">
+        10% deste valor será separado automaticamente como sua recompensa pelo mês trabalhado.
+      </p>
+      <input type="number" id="salaryInput" step="0.01" min="0" placeholder="Ex: 2500.00" />
+      <div class="modal-actions">
+        <button class="btn-secondary" style="flex:1;" id="closeSalaryModal">Cancelar</button>
+        <button class="btn-primary" style="flex:1;" id="saveSalaryBtn">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Atalho -->
+  <div class="modal-backdrop" id="shortcutModal">
+    <div class="modal">
+      <h3>Novo Atalho de 1 Toque</h3>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <input type="text" id="scName" placeholder="Nome (Ex: Almoço, Passagem)" />
+        <input type="number" id="scAmount" step="0.01" min="0.01" placeholder="Valor padrão (R$)" />
+        <select id="scCategory">
+          <option value="Alimentação">Alimentação</option>
+          <option value="Transporte">Transporte</option>
+          <option value="Contas">Contas & Casa</option>
+          <option value="Lazer">Lazer</option>
+          <option value="Outros">Outros</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" style="flex:1;" id="closeShortcutModal">Cancelar</button>
+        <button class="btn-primary" style="flex:1;" id="saveShortcutBtn">Criar Atalho</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const STORAGE_KEY = 'minhas_financas_app_v1';
+
+    let state = {
+      salary: 0,
+      privacy: false,
+      filter: 'all',
+      expenses: [],
+      shortcuts: [
+        { id: 1, name: 'Transporte', amount: 9.00, category: 'Transporte' },
+        { id: 2, name: 'Lanche / Café', amount: 12.00, category: 'Alimentação' },
+        { id: 3, name: 'Almoço', amount: 22.00, category: 'Alimentação' }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = { ...state, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatMoney(val) {
+      if (state.privacy) return 'R$ •••••';
+      return Number(val || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    function render() {
+      const now = new Date();
+      const monthName = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('currentMonthLabel').textContent =
+        monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+      document.getElementById('privacyIcon').textContent = state.privacy ? '🙈' : '👁️';
+      document.getElementById('privacyText').textContent = state.privacy ? 'Mostrar' : 'Ocultar';
+
+      const salary = Number(state.salary) || 0;
+      const reward = salary * 0.10;
+      const fixedTotal = state.expenses
+        .filter(e => e.type === 'fixed')
+        .reduce((acc, e) => acc + Number(e.amount), 0);
+      const variableTotal = state.expenses
+        .filter(e => e.type === 'variable')
+        .reduce((acc, e) => acc + Number(e.amount), 0);
+
+      const totalSpent = fixedTotal + variableTotal;
+      const freeBalance = salary - reward - totalSpent;
+
+      document.getElementById('salaryDisplay').textContent = formatMoney(salary);
+      document.getElementById('rewardDisplay').textContent = formatMoney(reward);
+      document.getElementById('spentDisplay').textContent = formatMoney(totalSpent);
+      document.getElementById('freeDisplay').textContent = formatMoney(freeBalance);
+      document.getElementById('freeDisplay').style.color =
+        freeBalance < 0 ? 'var(--red)' : 'var(--text)';
+
+      document.getElementById('fixedVarSummary').textContent = state.privacy
+        ? 'Fixos: ••• | Var: •••'
+        : `Fixos: ${formatMoney(fixedTotal)} | Var: ${formatMoney(variableTotal)}`;
+
+      const spentPct = salary > 0 ? Math.round((totalSpent / salary) * 100) : 0;
+      document.getElementById('totalPercentBadge').textContent = `${spentPct}%`;
+
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayDay = now.getDate();
+      const remainingDays = Math.max(1, daysInMonth - todayDay + 1);
+
+      const todayISO = getTodayISO();
+      const spentTodayVar = state.expenses
+        .filter(e => e.type === 'variable' && e.date === todayISO)
+        .reduce((acc, e) => acc + Number(e.amount), 0);
+
+      const availableBeforeToday = Math.max(0, freeBalance + spentTodayVar);
+      const dailyBudget = availableBeforeToday / remainingDays;
+      const remainingToday = dailyBudget - spentTodayVar;
+
+      document.getElementById('daysLeftText').textContent =
+        remainingDays === 1 ? 'Último dia do mês' : `Restam ${remainingDays} dias no mês`;
+      document.getElementById('dailyLimitDisplay').textContent = formatMoney(Math.max(0, remainingToday));
+      document.getElementById('dailyLimitDisplay').style.color =
+        remainingToday < 0 ? 'var(--red)' : 'var(--emerald)';
+
+      const variableBudget = Math.max(0, salary - reward - fixedTotal);
+      const varUsedPct = variableBudget > 0 ? Math.min(100, Math.round((variableTotal / variableBudget) * 100)) : (variableTotal > 0 ? 100 : 0);
+      const monthElapsedPct = Math.round((todayDay / daysInMonth) * 100);
+
+      const paceBar = document.getElementById('paceBar');
+      const paceLabel = document.getElementById('paceLabel');
+      document.getElementById('paceNumbers').textContent = `${varUsedPct}% gasto / ${monthElapsedPct}% do mês`;
+      paceBar.style.width = `${varUsedPct}%`;
+
+      if (freeBalance < 0 || varUsedPct > monthElapsedPct + 15) {
+        paceBar.style.background = 'var(--red)';
+        paceLabel.textContent = 'Semáforo: Ritmo Acelerado';
+        paceLabel.style.color = 'var(--red)';
+      } else if (varUsedPct > monthElapsedPct) {
+        paceBar.style.background = 'var(--amber)';
+        paceLabel.textContent = 'Semáforo: Atenção ao Ritmo';
+        paceLabel.style.color = 'var(--amber)';
+      } else {
+        paceBar.style.background = 'var(--emerald)';
+        paceLabel.textContent = 'Semáforo: Ritmo Saudável';
+        paceLabel.style.color = 'var(--emerald)';
+      }
+
+      renderShortcuts();
+      renderExpenses();
+    }
+
+    function renderShortcuts() {
+      const quickBar = document.getElementById('quickBar');
+      quickBar.innerHTML = '';
+
+      state.shortcuts.forEach(sc => {
+        const btn = document.createElement('button');
+        btn.className = 'quick-chip';
+        btn.innerHTML = `<strong>${sc.name}</strong><span>${formatMoney(sc.amount)}</span>`;
+        btn.onclick = () => {
+          state.expenses.unshift({
+            id: Date.now(),
+            desc: sc.name,
+            amount: Number(sc.amount),
+            type: 'variable',
+            category: sc.category,
+            date: getTodayISO()
+          });
+          saveState();
+          render();
+          showToast(`+ ${sc.name} adicionado!`);
+        };
+        quickBar.appendChild(btn);
+      });
+    }
+
+    function renderExpenses() {
+      const list = document.getElementById('expenseList');
+      list.innerHTML = '';
+
+      const filtered = state.expenses.filter(e => {
+        if (state.filter === 'all') return true;
+        return e.type === state.filter;
+      });
+
+      document.getElementById('countLabel').textContent = `${filtered.length} ${filtered.length === 1 ? 'item' : 'itens'}`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:0.84rem;">Nenhum gasto registrado nesta aba.</div>`;
+        return;
+      }
+
+      filtered.forEach(exp => {
+        const item = document.createElement('div');
+        item.className = 'expense-item';
+        const dateFormatted = exp.date ? exp.date.split('-').reverse().join('/') : '';
+        const typeLabel = exp.type === 'fixed' ? 'Fixa' : 'Variável';
+
+        item.innerHTML = `
+          <div class="expense-info">
+            <strong>${exp.desc}</strong>
+            <div class="expense-meta">${exp.category} • ${typeLabel} • ${dateFormatted}</div>
+          </div>
+          <div class="expense-right">
+            <span class="expense-amount">${formatMoney(exp.amount)}</span>
+            <button class="icon-btn" title="Excluir">🗑️</button>
+          </div>
+        `;
+
+        item.querySelector('button').onclick = () => {
+          state.expenses = state.expenses.filter(e => e.id !== exp.id);
+          saveState();
+          render();
+          showToast('Gasto removido');
+        };
+
+        list.appendChild(item);
+      });
+    }
+
+    // Eventos
+    document.getElementById('togglePrivacyBtn').onclick = () => {
+      state.privacy = !state.privacy;
+      saveState();
+      render();
+    };
+
+    const salaryModal = document.getElementById('salaryModal');
+    const openSalary = () => {
+      document.getElementById('salaryInput').value = state.salary || '';
+      salaryModal.classList.add('open');
+    };
+    document.getElementById('openSalaryBtn').onclick = openSalary;
+    document.getElementById('salaryCard').onclick = openSalary;
+    document.getElementById('closeSalaryModal').onclick = () => salaryModal.classList.remove('open');
+    document.getElementById('saveSalaryBtn').onclick = () => {
+      const val = parseFloat(document.getElementById('salaryInput').value);
+      state.salary = isNaN(val) || val < 0 ? 0 : val;
+      saveState();
+      render();
+      salaryModal.classList.remove('open');
+      showToast('Ganho mensal atualizado!');
+    };
+
+    const shortcutModal = document.getElementById('shortcutModal');
+    document.getElementById('manageShortcutsBtn').onclick = () => {
+      document.getElementById('scName').value = '';
+      document.getElementById('scAmount').value = '';
+      shortcutModal.classList.add('open');
+    };
+    document.getElementById('closeShortcutModal').onclick = () => shortcutModal.classList.remove('open');
+    document.getElementById('saveShortcutBtn').onclick = () => {
+      const name = document.getElementById('scName').value.trim();
+      const amount = parseFloat(document.getElementById('scAmount').value);
+      const category = document.getElementById('scCategory').value;
+      if (!name || isNaN(amount) || amount <= 0) {
+        showToast('Preencha nome e valor válido');
+        return;
+      }
+      state.shortcuts.push({ id: Date.now(), name, amount, category });
+      saveState();
+      render();
+      shortcutModal.classList.remove('open');
+      showToast('Atalho criado!');
+    };
+
+    document.getElementById('expenseForm').onsubmit = (e) => {
+      e.preventDefault();
+      const desc = document.getElementById('expDesc').value.trim();
+      const amount = parseFloat(document.getElementById('expAmount').value);
+      const type = document.getElementById('expType').value;
+      const category = document.getElementById('expCategory').value;
+      const date = document.getElementById('expDate').value;
+
+      if (!desc || isNaN(amount) || amount <= 0) return;
+
+      state.expenses.unshift({
+        id: Date.now(),
+        desc,
+        amount,
+        type,
+        category,
+        date
+      });
+
+      saveState();
+      render();
+      document.getElementById('expDesc').value = '';
+      document.getElementById('expAmount').value = '';
+      showToast('Gasto registrado!');
+    };
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.filter = tab.dataset.filter;
+        renderExpenses();
+      };
+    });
+
+    document.getElementById('exportCsvBtn').onclick = () => {
+      if (state.expenses.length === 0) {
+        showToast('Nenhum dado para exportar');
+        return;
+      }
+      const header = 'Data,Descricao,Categoria,Tipo,Valor\n';
+      const rows = state.expenses.map(e =>
+        `${e.date},"${e.desc.replace(/"/g, '""')}",${e.category},${e.type === 'fixed' ? 'Fixa' : 'Variavel'},${Number(e.amount).toFixed(2)}`
+      ).join('\n');
+
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `minhas-financas-${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado!');
+    };
+
+    document.getElementById('newMonthBtn').onclick = () => {
+      if (!confirm('Deseja iniciar um novo mês? Os gastos variáveis serão limpos e suas contas fixas serão mantidas.')) return;
+      state.expenses = state.expenses
+        .filter(e => e.type === 'fixed')
+        .map(e => ({ ...e, id: Date.now() + Math.random(), date: getTodayISO() }));
+      saveState();
+      render();
+      showToast('Novo mês iniciado!');
+    };
+
+    // Inicialização
+    loadState();
+    document.getElementById('expDate').value = getTodayISO();
+    render();
+  </script>
+</body>
+</html>
